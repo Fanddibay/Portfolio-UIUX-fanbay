@@ -313,62 +313,112 @@ html.marquee-docked {
   animation: badge-shine 4s ease-in-out infinite;
 }
 
-/*
- * Hero orbit (src/components/sections/hero/ToolOrbit.tsx).
- * .hero-float — slow idle bob for the tool tiles (per-tile negative delay
- *   de-syncs them so they never move in lockstep).
- * .hero-orbit — accent arcs drifting around the ring centre (the SVG's 0,0),
- *   very slowly so it reads as ambient, not as a spinner.
- * .hero-ring-flow — the dashes of the two "connector" rings (the ones the
- *   tiles sit on) creep along the line, so it reads as a live link.
- */
-@keyframes hero-float {
-  0%,
-  100% {
+/* Hero copy is readable from the first frame; smaller elements settle in. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-enter {
+    animation: hero-enter 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes hero-enter {
+  from {
+    opacity: 0.9;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
     transform: translateY(0);
   }
-  50% {
-    transform: translateY(-9px);
-  }
-}
-.hero-float {
-  animation: hero-float 6s ease-in-out infinite;
 }
 
-@keyframes hero-orbit {
-  to {
-    transform: rotate(360deg);
+.hero-orbit-glow {
+  background: radial-gradient(ellipse closest-side, rgb(var(--accent) / 0.12), transparent);
+}
+
+.dark .hero-orbit-glow {
+  background: radial-gradient(ellipse closest-side, rgb(var(--accent) / 0.18), transparent);
+}
+
+.hero-tool-ripple {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-tool-ripple {
+    animation: hero-tool-ripple 400ms ease-out;
   }
 }
-.hero-orbit {
-  transform-box: view-box;
-  transform-origin: 0 0;
-  animation: hero-orbit 90s linear infinite;
+
+@keyframes hero-tool-ripple {
+  from {
+    opacity: 0.65;
+    scale: 0.85;
+  }
+  to {
+    opacity: 0;
+    scale: 1.45;
+  }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-orbit-dashes {
+    animation: hero-ring-flow 9s linear infinite;
+  }
+
+  .hero-orbit-turn {
+    transform-box: view-box;
+    /* The signed SVG viewBox places both track centres at user coordinate (0, 0). */
+    transform-origin: 0 0;
+    animation: hero-orbit-turn 90s linear infinite;
+  }
+
+  .hero-orbit-turn--outer {
+    animation-duration: 120s;
+    animation-direction: reverse;
+  }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .hero-orbit-turn--inner {
+    animation-duration: 34s;
+  }
+  .hero-orbit-turn--outer {
+    animation-duration: 46s;
+  }
+}
+
 @keyframes hero-ring-flow {
   to {
     stroke-dashoffset: -120;
   }
 }
-.hero-ring-flow {
-  animation: hero-ring-flow 9s linear infinite;
-}
-.hero-orbit--reverse {
-  animation-duration: 120s;
-  animation-direction: reverse;
-}
-/* Touch layouts have no cursor parallax — let the comets travel visibly faster. */
-@media (max-width: 1023px) {
-  .hero-orbit {
-    animation-duration: 34s;
-  }
-  .hero-orbit--reverse {
-    animation-duration: 46s;
+
+@keyframes hero-orbit-turn {
+  to {
+    transform: rotate(1turn);
   }
 }
 
-/* Hero name underline — redraws on hover. Framer normalises the path to
- * pathLength=1, so offset 1 → 0 replays the draw-in. */
+@supports (animation-timeline: scroll()) and (animation-range: 0px 900px) {
+  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    .hero-orbit-field {
+      transform-origin: 0 0;
+      animation: hero-orbit-scroll auto linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 900px;
+    }
+  }
+}
+
+@keyframes hero-orbit-scroll {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(28deg) scale(1.14);
+  }
+}
+
+/* Redraw the normalized stroke on hover. */
 @keyframes name-redraw {
   from {
     stroke-dashoffset: 1;
@@ -551,23 +601,4 @@ html.marquee-docked {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* ------------------------------------------------------------------ */
-/* Preloader (src/components/layout/Preloader.tsx)                     */
-/* Hidden before first paint when already seen / reduced motion (inline */
-/* script sets data-preloader="off"); locks page scroll while it plays. */
-/* ------------------------------------------------------------------ */
-html[data-preloader='off'] .preloader {
-  display: none;
-}
-html:not([data-preloader='off']):has(.preloader) {
-  overflow: hidden;
-}
-/* No intro on the 404 page: CSS-only, so it's hidden from the first paint. */
-html:has([data-not-found]) .preloader {
-  display: none;
-}
-html:has([data-not-found]) {
-  overflow: auto;
 }

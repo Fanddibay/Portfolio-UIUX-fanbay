@@ -465,7 +465,7 @@ xl      : 1280px
 
 **Motion:**
 
-- **Type-on:** hanya saat preloader tampil (kunjungan pertama per sesi). Nama di-rewind di balik tirai, lalu diketik 55ms/huruf dengan jeda 140ms sebelum "bayu". Caret melompat tanpa easing, seperti kursor asli.
+- **Render awal:** wordmark dan headline langsung tampil. Reveal hero hanya memakai pergeseran 8px dan opacity, sesuai preferensi reduced motion.
 - **Blink:** `steps(1)` 1.06s, **3 kali saja** lalu diam (WCAG 2.2.2). Berkedip terus hanya saat link di-hover/focus.
 - **Select:** hover/focus menyapu highlight `--accent` 16% dari kanan ke kiri (400ms, ease enter), seperti teks di-select.
 

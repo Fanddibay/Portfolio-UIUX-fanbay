@@ -18,13 +18,7 @@ export default function NotFound() {
   const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
 
   return (
-    // data-not-found: globals.css hides the "opening portfolio" preloader on
-    // this page (someone who followed a broken link should see the 404 right
-    // away, not a 4s intro), and Preloader skips its timer.
-    <main
-      data-not-found=""
-      className="relative flex min-h-dvh items-center justify-center overflow-hidden px-6 py-16"
-    >
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden px-6 py-16">
       {/* Backdrop: dot grid + accent glow (radial gradient, no blur filter) */}
       <div aria-hidden="true" className="nf-grid pointer-events-none absolute inset-0" />
       <div

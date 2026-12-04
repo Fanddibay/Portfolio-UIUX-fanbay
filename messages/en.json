@@ -292,14 +292,6 @@
     "cta": "Back to home",
     "secondary": "View my work"
   },
-  "preloader": {
-    "loading": "Loading portfolio",
-    "opening": "Opening portfolio.fig",
-    "designing": "Designing…",
-    "building": "Building…",
-    "ready": "Ready",
-    "skip": "Skip"
-  },
   "resume": {
     "trigger": "Download Resume",
     "title": "Download Resume",

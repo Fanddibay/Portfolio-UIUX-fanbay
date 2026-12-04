@@ -1,14 +1,8 @@
 'use client';
 
-import { useRef, useState, type ComponentType, type CSSProperties } from 'react';
+import { useState, type ComponentType, type CSSProperties } from 'react';
 import Image from 'next/image';
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   ArrowRight,
@@ -32,8 +26,6 @@ import { Behance } from '@/components/ui/SocialLinks';
 import { BrandMark, BrandWordmark } from '@/components/ui/BrandLogo';
 import { FiverrGlyph, UpworkGlyph } from '@/components/ui/BrandIcons';
 import { SITE, fiverr, loc, projects, socials, upwork } from '@/lib/data';
-
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 type Icon = ComponentType<{ className?: string }>;
 
@@ -221,6 +213,7 @@ function WorkCard() {
           <li key={p.slug} className={i === 2 ? 'hidden md:block' : undefined}>
             <Link
               href={`/work/${p.slug}`}
+              prefetch={false}
               className="group/t block overflow-hidden rounded-lg border border-border bg-muted/40 transition-[border-color,box-shadow] duration-300 hover:border-accent/30 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="relative block aspect-[16/10] overflow-hidden">
@@ -229,6 +222,7 @@ function WorkCard() {
                   alt={p.title}
                   fill
                   sizes="(min-width: 1024px) 260px, 45vw"
+                  fetchPriority="low"
                   className="object-cover transition-transform duration-500 ease-out group-hover/t:scale-[1.04]"
                 />
               </span>
@@ -256,36 +250,20 @@ function WorkCard() {
  * and every control works (sidebar → page sections, profiles → real accounts,
  * thumbnails → case studies).
  *
- * Motion: rises in after the headline; then tilts from a slight 3D lean to flat
- * as it scrolls into view (scroll-linked, springy). Reduced motion → flat, static.
+ * The frame is laid out at its final size. Interactions stay on the controls.
  */
-export function PortfolioMockup({ ready }: { ready: boolean }) {
+export function PortfolioMockup() {
   const t = useTranslations('heroShowcase');
   const tHero = useTranslations('hero');
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.3'] });
-  const rotateRaw = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 14, 0]);
-  const scaleRaw = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.94, 1]);
-  const rotateX = useSpring(rotateRaw, { stiffness: 140, damping: 30, mass: 0.4 });
-  const scale = useSpring(scaleRaw, { stiffness: 140, damping: 30, mass: 0.4 });
-
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 56 }}
-      animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 56 }}
-      transition={{ duration: 1, ease: EASE, delay: 0.7 }}
-      className="relative mx-auto mt-12 w-full max-w-[1060px] [perspective:1600px] md:mt-16"
-    >
-      <motion.div style={{ rotateX, scale, transformOrigin: '50% 0%' }} className="mock-fade">
+    <div className="relative mx-auto mt-12 w-full max-w-[1060px] md:mt-16">
+      <div data-pause-offscreen className="mock-fade">
         <div
           role="region"
           aria-label={t('mockLabel')}
-          className="rounded-[22px] border border-border bg-card/60 p-1.5 shadow-[0_40px_90px_-40px_rgb(15_23_42/0.45)] backdrop-blur-sm dark:shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)]"
+          className="rounded-[22px] border border-border bg-card p-1.5 shadow-[0_40px_90px_-40px_rgb(15_23_42/0.45)] dark:shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)]"
         >
-          <div className="flex h-[460px] overflow-hidden rounded-2xl border border-border bg-background md:h-[500px]">
+          <div className="flex h-[460px] overflow-hidden rounded-2xl border border-border bg-background [content-visibility:auto] md:h-[500px]">
             <Sidebar />
 
             <div className="flex min-w-0 flex-1 flex-col">
@@ -322,7 +300,7 @@ export function PortfolioMockup({ ready }: { ready: boolean }) {
             </div>
           </div>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }

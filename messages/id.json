@@ -292,14 +292,6 @@
     "cta": "Kembali ke beranda",
     "secondary": "Lihat karya saya"
   },
-  "preloader": {
-    "loading": "Memuat portofolio",
-    "opening": "Membuka portfolio.fig",
-    "designing": "Mendesain…",
-    "building": "Membangun…",
-    "ready": "Siap",
-    "skip": "Lewati"
-  },
   "resume": {
     "trigger": "Unduh Resume",
     "title": "Unduh Resume",

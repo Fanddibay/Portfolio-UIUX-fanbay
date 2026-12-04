@@ -85,7 +85,7 @@ export function ClientLogos() {
       </div>
 
       {/* Mobile: auto-scrolling marquee (two identical sets → seamless loop) */}
-      <div className="marquee marquee--fade mt-7 md:hidden">
+      <div data-pause-offscreen className="marquee marquee--fade mt-7 md:hidden">
         <ul className="marquee-track" aria-label={t('clients')}>
           {[...clients, ...clients].map((c, i) => (
             <li key={`${c.slug}-${i}`} className="mr-10" aria-hidden={i >= clients.length || undefined}>

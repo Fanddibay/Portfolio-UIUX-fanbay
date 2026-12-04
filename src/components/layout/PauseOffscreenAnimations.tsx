@@ -6,11 +6,9 @@ import { usePathname } from 'next/navigation';
 /**
  * Pauses every CSS animation inside page sections that are off-screen.
  *
- * The page has ~35 looping CSS animations (hero orbit + ring dashes, floating
- * tiles, ping dots, badge shine, marquee…). Browsers keep ticking them even when
- * their section is far outside the viewport, and the SVG ones (stroke-dashoffset,
- * rotating arcs) repaint on every tick. This observer flags each top-level
- * section with `data-offscreen` while it's out of view; globals.css then sets
+ * Ping dots, badge shine and marquees keep ticking even when off-screen. This
+ * observer flags top-level sections and individual nested loops marked with
+ * `data-pause-offscreen`. While they are out of view, globals.css sets
  * `animation-play-state: paused` on everything inside it. A 200px margin resumes
  * them just before the section scrolls in, so nothing visibly "starts".
  *
@@ -21,7 +19,7 @@ export function PauseOffscreenAnimations() {
 
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return;
-    const targets = Array.from(document.querySelectorAll<HTMLElement>('main > *, body footer'));
+    const targets = Array.from(document.querySelectorAll<HTMLElement>('main > *, body footer, [data-pause-offscreen]'));
     if (!targets.length) return;
 
     const io = new IntersectionObserver(

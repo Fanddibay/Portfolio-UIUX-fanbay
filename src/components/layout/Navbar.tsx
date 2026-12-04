@@ -79,16 +79,14 @@ export function Navbar() {
       }`}
     >
       <nav className="mx-auto flex h-16 max-w-content items-center justify-between px-4 md:px-8">
-        {/* Left: brand. The "fandibayu" wordmark (= the domain) types itself on
-            as the preloader lifts; hover/focus selects it like text. Desktop adds
-            the live availability dot, like an "online" badge on the caret. */}
+        {/* The wordmark is fully painted on load. Hover/focus selects it like text. */}
         <a
           href={navHref('top')}
           aria-label={`${SITE.name}, ${tHero('available')}`}
           className="group/brand relative flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >
           <span className="relative flex items-center">
-            <BrandWordmark intro className="h-[22px] w-auto md:h-6" />
+            <BrandWordmark className="h-[22px] w-auto md:h-6" />
             <span className="absolute -right-3.5 -top-1 hidden h-2.5 w-2.5 md:flex">
               <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background" />

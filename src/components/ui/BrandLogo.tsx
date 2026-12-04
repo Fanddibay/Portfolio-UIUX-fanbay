@@ -1,7 +1,3 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-import { useIntroReady } from '@/lib/useIntroReady';
 import { MARK, WORDMARK, WORDMARK_LETTERS } from './brandPaths';
 
 /**
@@ -21,18 +17,11 @@ export function BrandMark({ className = 'h-8 w-8' }: { className?: string }) {
   );
 }
 
-const TYPE_MS = 55; // per letter, close to a fast typist
-const WORD_PAUSE_MS = 140; // beat between "fandi" and "bayu"
-const BAYU_INDEX = 5; // first letter of "bayu"
-
 /**
  * Wordmark: "fandibayu" (the domain) followed by a text caret, the one tool
  * design and code share. Outlined paths, so no font dependency.
  *
  * Motion (styles in globals.css, "Brand wordmark"):
- * - `intro`: when the preloader is covering the page, the name is rewound and
- *   typed back on as the curtain lifts. Every other load renders it complete,
- *   so server HTML and first paint always match.
  * - The caret blinks 3 times, then rests. It only keeps blinking while the
  *   wrapping link is hovered or focused (WCAG 2.2.2: no endless auto-blink).
  * - Hover/focus on the wrapping link sweeps a text-selection highlight in.
@@ -45,52 +34,18 @@ const BAYU_INDEX = 5; // first letter of "bayu"
  */
 export function BrandWordmark({
   className = 'h-6 w-auto',
-  intro = false,
   caret: showCaret = true,
   blink = true,
   inkClassName = 'fill-foreground',
   caretClassName = 'fill-accent',
 }: {
   className?: string;
-  intro?: boolean;
   caret?: boolean;
   blink?: boolean;
   inkClassName?: string;
   caretClassName?: string;
 }) {
-  const ready = useIntroReady(250);
-  const [typed, setTyped] = useState(WORDMARK_LETTERS.length);
-  const [typing, setTyping] = useState(false);
-
-  // Rewind only while the preloader hides the page, so nobody sees the reset.
-  useEffect(() => {
-    if (!intro) return;
-    const html = document.documentElement;
-    const preloaderPlaying =
-      html.dataset.preloader !== 'off' &&
-      html.dataset.intro !== 'ready' &&
-      document.querySelector('.preloader') !== null;
-    if (preloaderPlaying) {
-      setTyped(0);
-      setTyping(true);
-    }
-  }, [intro]);
-
-  useEffect(() => {
-    if (!typing || !ready) return;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    let t = 0;
-    WORDMARK_LETTERS.forEach((_, i) => {
-      t += i === BAYU_INDEX ? TYPE_MS + WORD_PAUSE_MS : TYPE_MS;
-      timers.push(setTimeout(() => setTyped(i + 1), t));
-    });
-    timers.push(setTimeout(() => setTyping(false), t + 120));
-    return () => timers.forEach(clearTimeout);
-  }, [typing, ready]);
-
-  const { minX, width, height, caret, caretGap } = WORDMARK;
-  // A real caret jumps (no easing) to just after the last typed letter.
-  const caretX = typed === 0 ? minX : WORDMARK_LETTERS[typed - 1].end + caretGap;
+  const { minX, width, height, caret } = WORDMARK;
   // Without the caret, the box ends at the last letter's advance.
   const boxWidth = showCaret ? width : WORDMARK_LETTERS[WORDMARK_LETTERS.length - 1].end - minX;
 
@@ -109,19 +64,18 @@ export function BrandWordmark({
         rx={48}
       />
       <g className={inkClassName}>
-        {WORDMARK_LETTERS.map((l, i) => (
-          <path key={i} d={l.d} className={i < typed ? undefined : 'opacity-0'} />
+        {WORDMARK_LETTERS.map((letter, i) => (
+          <path key={i} d={letter.d} />
         ))}
       </g>
       {showCaret && (
         <rect
-          className={`${caretClassName} ${!typing && blink ? 'brand-caret' : ''}`}
+          className={`${caretClassName} ${blink ? 'brand-caret' : ''}`}
           x={caret.x}
           y={0}
           width={caret.w}
           height={height}
           rx={caret.r}
-          style={{ transform: `translateX(${caretX - caret.x}px)` }}
         />
       )}
     </svg>
