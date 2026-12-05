@@ -1,9 +1,16 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowUpRight, ChevronRight, FileText, LogOut, Plus, Search } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronRight, FileText, LogOut, Plus, Search, ImagePlus, Trash2, Undo2 } from 'lucide-react';
 import { ArticleBody } from './ArticleBody';
-import { articlePath, displayDate, SLUG, type BlogLocale, type StudioPost } from '@/lib/blog/model';
+import { articlePath, coverPath, displayDate, SLUG, type BlogLocale, type StudioPost } from '@/lib/blog/model';
+
+const RichArticleEditor = dynamic(() => import('./RichArticleEditor'), {
+  ssr: false,
+  loading: () => <p role="status" className="p-5 text-sm text-muted-foreground">Memuat editor…</p>,
+});
 
 const ENDPOINT = '/api/studio/blog';
 const CONTROL = 'min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
@@ -300,13 +307,53 @@ function Editor({ post, onSubmit, onChange, working }: {
   working: boolean;
 }) {
   const [body, setBody] = useState(post.body);
-  const [preview, setPreview] = useState(false);
+  const [mode, setMode] = useState<'Tulis' | 'Markdown' | 'Pratinjau'>('Tulis');
+  const [sourceHint, setSourceHint] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState('');
+  const [fileUrl, setFileUrl] = useState('');
+  const [removed, setRemoved] = useState(false);
+  const [alt, setAlt] = useState(post.cover_alt);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const hasCover = !removed && Boolean(file || post.cover_key);
+  const shownCover = file ? fileUrl : post.publication?.updated_at === post.updated_at && post.cover_key ? coverPath(post.cover_key) : '';
+  const tooLong = body.length > 50000;
+
+  useEffect(() => {
+    if (!file) { setFileUrl(''); return; }
+    const url = URL.createObjectURL(file);
+    setFileUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  function updateBody(value: string) {
+    setBody(value);
+    onChange();
+  }
+
+  function chooseCover(next?: File) {
+    if (!next) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(next.type) || next.size > 2 * 1024 * 1024) {
+      setFileError('Pilih gambar JPG, PNG, atau WebP berukuran maksimal 2 MB.');
+      return;
+    }
+    setFileError('');
+    setRemoved(false);
+    setFile(next);
+    onChange();
+  }
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const button = (event.nativeEvent as SubmitEvent).submitter;
     const action = button instanceof HTMLButtonElement && button.value === 'publish' ? 'publish' : 'save';
-    void onSubmit(new FormData(event.currentTarget), action);
+    if (tooLong || event.target !== event.currentTarget) return;
+    const data = new FormData(event.currentTarget);
+    data.set('body', body);
+    data.set('cover_alt', hasCover ? alt : '');
+    if (removed) data.set('remove_cover', 'true');
+    else if (file) data.set('cover', file);
+    void onSubmit(data, action);
   }
 
   return (
@@ -341,32 +388,61 @@ function Editor({ post, onSubmit, onChange, working }: {
         <label className="block text-sm font-medium">Ringkasan
           <textarea className={`${CONTROL} mt-2`} name="description" rows={2} defaultValue={post.description} maxLength={240} />
         </label>
-        <div>
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="studio-body" className="text-sm font-medium">Isi artikel (Markdown)</label>
-            <button type="button" className={BUTTON} aria-pressed={preview} onClick={() => setPreview(!preview)}>
-              {preview ? 'Kembali ke editor' : 'Pratinjau'}
-            </button>
+        <section aria-labelledby="studio-body-label" className="min-w-0 space-y-3 border-t border-border pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="studio-body-label" className="font-heading text-lg font-semibold">Isi artikel</h3>
+            <div role="group" aria-label="Mode penulisan" className="inline-flex flex-wrap rounded-xl bg-muted p-1">
+              {(['Tulis', 'Markdown', 'Pratinjau'] as const).map((item) => (
+                <button type="button" key={item} aria-pressed={mode === item}
+                  onClick={() => { setMode(item); setSourceHint(false); }}
+                  className="min-h-11 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none">{item}</button>
+              ))}
+            </div>
           </div>
-          <textarea id="studio-body" className={`${CONTROL} font-mono`} name="body" rows={12} value={body}
-            onChange={(event) => setBody(event.target.value)} maxLength={50000} hidden={preview} />
-          {preview && <div className="min-h-44 rounded-xl border border-border bg-background p-4">
-            {body.trim() ? <ArticleBody body={body} /> : <p className="text-sm text-muted-foreground">Isi artikel masih kosong.</p>}
-          </div>}
-        </div>
-        <div className="space-y-2 rounded-xl border border-border p-4">
-          <label className="block text-sm font-medium">Cover <span className="text-muted-foreground">(opsional)</span>
-            <input name="cover" type="file" accept="image/jpeg,image/png,image/webp" className="mt-2 block w-full text-sm text-muted-foreground file:mr-3 file:min-h-10 file:rounded-lg file:border-0 file:bg-muted file:px-3 file:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-          </label>
-          <p className="text-xs text-muted-foreground">JPG, PNG, atau WebP, maksimal 2 MB.</p>
-          {post.cover_key && <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="remove_cover" value="true" /> Hapus cover yang tersimpan</label>}
-          <label className="block text-sm font-medium">Teks alternatif cover
-            <input className={`${CONTROL} mt-2`} name="cover_alt" defaultValue={post.cover_alt} maxLength={180} />
-          </label>
-        </div>
+          {sourceHint && <p role="status" className="text-sm text-muted-foreground">Bagian ini memakai format khusus. Kamu bisa melanjutkan di mode Markdown.</p>}
+          {mode === 'Markdown' ? (
+            <textarea aria-label="Sumber Markdown" className={`${CONTROL} min-h-64`} rows={12}
+              value={body} onChange={(event) => updateBody(event.target.value)} />
+          ) : (
+            <>
+              <div hidden={mode !== 'Tulis'} className="min-w-0 rounded-xl border border-border">
+                <RichArticleEditor markdown={body} disabled={working} onChange={updateBody}
+                  onUnsupported={() => { if (mode === 'Tulis') { setMode('Markdown'); setSourceHint(true); } }} />
+              </div>
+              {mode === 'Pratinjau' && <div className="min-h-44 rounded-xl border border-border p-4 sm:p-6">
+                {body.trim() ? <ArticleBody body={body} locale={post.locale} /> : <p className="text-sm text-muted-foreground">Isi artikel masih kosong.</p>}
+              </div>}
+            </>
+          )}
+          {tooLong && <p role="alert" className="text-sm text-destructive">Isi artikel melebihi batas 50.000 karakter. Kurangi {body.length - 50000} karakter untuk menyimpan.</p>}
+        </section>
+        <section aria-labelledby="studio-cover-label" className="space-y-3 border-t border-border pt-5">
+          <h3 id="studio-cover-label" className="font-heading text-lg font-semibold">Cover <span className="text-sm font-normal text-muted-foreground">(opsional)</span></h3>
+          <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border p-4">
+            {shownCover && hasCover && <Image unoptimized src={shownCover} alt="" width={120} height={80} className="h-16 w-24 rounded-md object-cover" />}
+            <div className="min-w-0 flex-1 basis-44">
+              <p className="break-words text-sm font-semibold">{removed ? 'Cover akan dihapus saat disimpan.' : file?.name ?? (hasCover ? 'Cover tersimpan' : 'Pilih cover artikel')}</p>
+              <p className="mt-1 text-xs text-muted-foreground">JPG, PNG, atau WebP · Maksimal 2 MB</p>
+            </div>
+            <input ref={fileInput} type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={(event) => {
+              chooseCover(event.target.files?.[0]); event.target.value = '';
+            }} />
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => fileInput.current?.click()} className={BUTTON}><ImagePlus size={16} aria-hidden="true" />{hasCover ? 'Ganti cover' : 'Pilih gambar'}</button>
+              {hasCover && <button type="button" className={`${BUTTON} text-destructive`} onClick={() => {
+                setRemoved(true); setFileError(''); onChange();
+              }}><Trash2 size={16} aria-hidden="true" />Hapus cover</button>}
+              {removed && <button type="button" className={BUTTON} onClick={() => { setRemoved(false); onChange(); }}><Undo2 size={16} aria-hidden="true" />Urungkan</button>}
+            </div>
+          </div>
+          {fileError && <p role="alert" className="text-sm text-destructive">{fileError}</p>}
+          {hasCover && <label className="block text-sm font-medium">Teks alternatif cover
+            <input className={`${CONTROL} mt-2`} value={alt} onChange={(event) => setAlt(event.target.value)} maxLength={180} placeholder="Jelaskan gambar untuk pembaca layar" />
+          </label>}
+        </section>
         <div className="flex flex-wrap items-center gap-2 pt-2">
-          <button type="submit" value="save" className={BUTTON}>Simpan draf</button>
-          <button type="submit" value="publish" className={PRIMARY}>{post.publication ? 'Terbitkan perubahan' : 'Terbitkan'}</button>
+          <button type="submit" disabled={tooLong} value="save" className={BUTTON}>Simpan draf</button>
+          <button type="submit" disabled={tooLong} value="publish" className={PRIMARY}>{post.publication ? 'Terbitkan perubahan' : 'Terbitkan'}</button>
           {post.publication && (
             <button type="button" className={`${BUTTON} text-destructive`} onClick={() => {
               if (!window.confirm('Tarik artikel ini dari blog publik?')) return;

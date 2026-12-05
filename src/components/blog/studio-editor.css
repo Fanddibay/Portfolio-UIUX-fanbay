@@ -1,0 +1,33 @@
+.mdxeditor.studio-rich {
+  --basePageBg: rgb(var(--card));
+  --baseTextContrast: rgb(var(--foreground));
+  --baseText: rgb(var(--muted-foreground));
+  --baseBg: rgb(var(--muted));
+  --baseLine: rgb(var(--border));
+  --accentSolid: rgb(var(--accent-solid));
+  --accentText: rgb(var(--accent));
+  font-family: var(--font-open-sans), sans-serif;
+  color: rgb(var(--foreground));
+}
+.studio-rich .mdxeditor-toolbar {
+  position: relative;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-radius: 12px 12px 0 0;
+  border-bottom: 1px solid rgb(var(--border));
+  background: rgb(var(--muted));
+}
+.studio-rich .mdxeditor-toolbar button { min-height: 44px; min-width: 44px; }
+.studio-rich .studio-writing { min-height: 16rem; padding: clamp(12px, 3vw, 28px); }
+.studio-rich .studio-writing:focus-visible { outline: 2px solid rgb(var(--ring)); outline-offset: -2px; }
+.studio-rich .studio-writing > :first-child { margin-top: 0; }
+.studio-rich .studio-writing > div:has(table) {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.studio-rich .mdxeditor-contenteditable-wrapper { overflow-x: clip; }
+.studio-rich .studio-writing table { min-width: 26rem; }
+.studio-rich .studio-writing table button { opacity: 1; }
+.studio-rich .studio-writing th:not([data-tool-cell]) { font-weight: 650; }
+.studio-rich .studio-writing hr { border-color: rgb(var(--border)); }

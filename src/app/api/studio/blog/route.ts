@@ -97,7 +97,7 @@ export async function POST(request: Request) {
     const slug = value('slug');
     const description = value('description');
     const category = value('category');
-    const body = value('body');
+    const body = value('body').replace(/\r\n?/g, '\n');
     const cover_alt = value('cover_alt');
     if (
       !BLOG_LOCALES.includes(locale) || !title || title.length > 140 ||
