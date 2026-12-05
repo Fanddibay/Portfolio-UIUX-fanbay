@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     return new Response(null, { status: 415 });
   }
 
-  const data: Partial<ContactPayload> | null = await request.json().catch(() => null);
+  const data = await request.json().catch(() => null) as Partial<ContactPayload> | null;
   const name = typeof data?.name === 'string' ? data.name.trim() : '';
   const email = typeof data?.email === 'string' ? data.email.trim() : '';
   const message = typeof data?.message === 'string' ? data.message.trim() : '';

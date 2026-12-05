@@ -1,3 +1,4 @@
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 // Point the plugin at our i18n request config (locale → messages resolver)
@@ -14,4 +15,11 @@ const nextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+export default function configureNext(phase) {
+  // A Cloudflare Pages build uses .next even while the local preview is open.
+  return withNextIntl(
+    phase === PHASE_DEVELOPMENT_SERVER
+      ? { ...nextConfig, distDir: '.next-dev' }
+      : nextConfig,
+  );
+}

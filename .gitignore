@@ -5,6 +5,7 @@
 
 # next.js
 /.next/
+/.next-dev/
 /out/
 next-env.d.ts
 
@@ -23,6 +24,8 @@ yarn-error.log*
 # local env files — never commit secrets
 .env
 .env*.local
+.dev.vars
+.dev.vars.*
 
 # typescript
 *.tsbuildinfo
@@ -30,3 +33,6 @@ yarn-error.log*
 # cloudflare pages adapter output
 .vercel/
 .wrangler/
+
+# Supabase CLI project cache
+supabase/.temp/

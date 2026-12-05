@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { Link } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react';
@@ -139,6 +140,7 @@ export function Footer() {
                   </a>
                 </li>
               ))}
+              <li><Link href="/blog" className={LINK}>Blog</Link></li>
             </ul>
           </nav>
 
@@ -237,7 +239,7 @@ function EmailRow({ copyLabel, copiedLabel }: { copyLabel: string; copiedLabel: 
 
   return (
     <div className="flex items-center gap-2">
-      <a href={`mailto:${SITE.email}`} className={LINK}>
+      <a href={`mailto:${SITE.email}`} className={`${LINK} min-w-0 [overflow-wrap:anywhere]`}>
         {SITE.email}
       </a>
       <button

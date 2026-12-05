@@ -10,7 +10,7 @@ import { routing } from '@/i18n/routing';
  * (next-intl rewrites the URL). Uses a transition so the switch feels instant
  * and doesn't block the UI (DESIGN.md §11).
  */
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ fallbackPath }: { fallbackPath?: string } = {}) {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
@@ -22,7 +22,7 @@ export function LanguageSwitcher() {
     // page reload. scroll:false keeps the user at their current position so the
     // swap feels instant rather than jumping to the top.
     startTransition(() => {
-      router.replace(pathname, { locale: next, scroll: false });
+      router.replace(fallbackPath ?? pathname, { locale: next, scroll: Boolean(fallbackPath) });
     });
   }
 

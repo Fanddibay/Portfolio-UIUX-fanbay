@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
-import { Plus_Jakarta_Sans, Open_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 
 import { routing } from '@/i18n/routing';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
@@ -29,16 +29,16 @@ import '../globals.css';
  * Plus Jakarta Sans → headings + labels (display). Open Sans → body.
  * Each exposes a CSS variable consumed by tailwind.config.ts (fontFamily).
  */
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+const plusJakarta = localFont({
+  src: '../../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2',
+  weight: '400 800',
   variable: '--font-plus-jakarta',
   display: 'swap',
 });
 
-const openSans = Open_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const openSans = localFont({
+  src: '../../../node_modules/@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2',
+  weight: '400 700',
   variable: '--font-open-sans',
   display: 'swap',
 });

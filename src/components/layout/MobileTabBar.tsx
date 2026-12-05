@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
-import { Home, LayoutGrid, User, Mail, type LucideIcon } from 'lucide-react';
+import { Home, LayoutGrid, User, Mail, BookOpen, type LucideIcon } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import { ThemeToggle } from './ThemeToggle';
 
 /**
  * Mobile bottom tab bar (app-style). Floats above content, mobile-only.
- * Four primary destinations with icon + label, an active state driven by a
+ * Primary destinations with icon + label, an active state driven by a
  * scroll spy so the current section is highlighted like a native app.
  *
  * Home only — sections live on the landing page (ui-ux-pro-max: bottom-nav
@@ -64,7 +65,7 @@ export function MobileTabBar() {
               key={id}
               href={navHref(id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex min-w-[60px] flex-col items-center gap-0.5 rounded-full px-3 py-2 transition-colors duration-150 ease-out ${
+              className={`flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-2 min-[370px]:min-w-[52px] transition-colors duration-150 ease-out ${
                 isActive ? 'bg-accent-solid text-accent-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -73,6 +74,10 @@ export function MobileTabBar() {
             </a>
           );
         })}
+        <Link href="/blog" className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-2 text-muted-foreground transition-colors duration-150 hover:text-foreground min-[370px]:min-w-[52px]">
+          <BookOpen aria-hidden="true" className="h-5 w-5" />
+          <span className="font-body text-[0.625rem] font-medium leading-none">Blog</span>
+        </Link>
       </nav>
 
       {/* Inverted theme toggle, beside the bar */}

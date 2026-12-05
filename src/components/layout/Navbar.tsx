@@ -8,6 +8,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { CollaborateButton } from '@/components/ui/CollaborateButton';
 import { BrandWordmark } from '@/components/ui/BrandLogo';
+import { Link } from '@/i18n/navigation';
 import { SITE, projects } from '@/lib/data';
 
 /** In-page anchor targets — keys match the `nav` namespace in /messages. */
@@ -25,7 +26,7 @@ const LINKS = ['experience', 'about', 'work', 'process', 'contact'] as const; //
  * Primary navigation on mobile lives in the bottom tab bar, so there is no
  * hamburger here.
  */
-export function Navbar() {
+export function Navbar({ blogIndexOnLocaleChange = false }: { blogIndexOnLocaleChange?: boolean } = {}) {
   const t = useTranslations('nav');
   const tHero = useTranslations('hero');
   const locale = useLocale();
@@ -38,6 +39,7 @@ export function Navbar() {
   // On sub-pages (e.g. /en/work/slug) hash-only links won't scroll the homepage.
   // Prefix with the locale root so the browser navigates home first, then scrolls.
   const isHome = pathname === `/${locale}` || pathname === '/';
+  const isBlog = /^\/(?:en\/|id\/)?blog(?:\/|$)/.test(pathname);
   const navHref = (hash: string) => (isHome ? `#${hash}` : `/${locale}#${hash}`);
 
   // Hide on scroll down, reveal on scroll up. rAF-throttled (one read per
@@ -78,7 +80,7 @@ export function Navbar() {
           : 'border-border/40 bg-background/60 backdrop-blur-sm'
       }`}
     >
-      <nav className="mx-auto flex h-16 max-w-content items-center justify-between px-4 md:px-8">
+      <nav className={`mx-auto flex h-16 max-w-content items-center justify-between px-4 md:px-8 ${isBlog ? 'blog-navigation' : ''}`}>
         {/* The wordmark is fully painted on load. Hover/focus selects it like text. */}
         <a
           href={navHref('top')}
@@ -104,7 +106,7 @@ export function Navbar() {
         </a>
 
         {/* Center: desktop links */}
-        <ul className="hidden items-center gap-8 md:flex">
+        <ul className={`items-center gap-4 lg:gap-8 ${isBlog ? 'blog-navigation-links' : 'hidden md:flex'}`}>
           {LINKS.map((link) => (
             <li key={link}>
               <a
@@ -118,16 +120,23 @@ export function Navbar() {
               </a>
             </li>
           ))}
+          <li>
+            <Link href="/blog" aria-current={isBlog ? 'page' : undefined} className="font-body text-body-sm text-muted-foreground transition-colors duration-150 hover:text-foreground aria-[current=page]:text-accent">
+              Blog
+            </Link>
+          </li>
         </ul>
 
         {/* Right cluster. Theme toggle is desktop-only — on mobile it lives
             beside the bottom tab bar. Résumé is more compact on mobile. */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <span className="hidden md:inline-flex">
+          <span className={isBlog ? 'inline-flex' : 'hidden md:inline-flex'}>
             <ThemeToggle />
           </span>
-          <LanguageSwitcher />
-          <CollaborateButton href={`mailto:${SITE.email}`} label={t('letsTalk')} />
+          <LanguageSwitcher fallbackPath={blogIndexOnLocaleChange ? '/blog' : undefined} />
+          <span className={isBlog ? 'blog-navigation-cta' : 'inline-flex'}>
+            <CollaborateButton href={`mailto:${SITE.email}`} label={t('letsTalk')} />
+          </span>
         </div>
       </nav>
     </motion.header>
