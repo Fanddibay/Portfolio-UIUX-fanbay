@@ -18,9 +18,6 @@ export function BackToTop() {
   const t = useTranslations('actions');
   const reduce = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
-  const [footerInView, setFooterInView] = useState(false);
-  const visible = scrolled && !footerInView;
-
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.8);
     onScroll();
@@ -28,24 +25,12 @@ export function BackToTop() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // The footer has its own "Back to top" — step aside once it's on screen so
-  // the two never stack (and the floating one doesn't cover footer links).
-  useEffect(() => {
-    const footer = document.querySelector('footer');
-    if (!footer) return;
-    const io = new IntersectionObserver(([entry]) => setFooterInView(entry.isIntersecting), {
-      rootMargin: '0px 0px -120px 0px',
-    });
-    io.observe(footer);
-    return () => io.disconnect();
-  }, []);
-
   const scrollToTop = () =>
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
 
   return (
     <AnimatePresence>
-      {visible && (
+      {scrolled && (
         <motion.button
           type="button"
           onClick={scrollToTop}
@@ -56,7 +41,7 @@ export function BackToTop() {
           transition={{ duration: reduce ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}
           whileHover={reduce ? undefined : { y: -3 }}
           whileTap={reduce ? undefined : { scale: 0.94 }}
-          className="group fixed bottom-24 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-lg backdrop-blur-md transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:bottom-8 md:right-8"
+          className="floating-back-to-top group fixed bottom-24 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-lg backdrop-blur-md transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:bottom-8 md:right-8"
         >
           <ArrowUp className="h-5 w-5 text-accent transition-transform duration-150 group-hover:-translate-y-0.5" />
         </motion.button>

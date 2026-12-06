@@ -55,6 +55,7 @@ export function Footer() {
   const pathname = usePathname();
   const reduce = useReducedMotion();
   const footerRef = useRef<HTMLElement>(null);
+  const footerVisible = useInView(footerRef);
   const year = new Date().getFullYear();
 
   // Same rule as the Navbar: on sub-pages, hash links must go home first.
@@ -85,7 +86,7 @@ export function Footer() {
   };
 
   return (
-    <footer ref={footerRef} className="dark relative overflow-hidden bg-background text-foreground">
+    <footer ref={footerRef} data-footer-visible={footerVisible} className="dark relative overflow-hidden bg-background text-foreground">
       {/* Soft accent glow from the top-left — separates the band in dark mode too */}
       <div
         aria-hidden="true"

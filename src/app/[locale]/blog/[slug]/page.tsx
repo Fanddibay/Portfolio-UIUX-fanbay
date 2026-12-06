@@ -5,7 +5,6 @@ import { setRequestLocale } from 'next-intl/server';
 import { ArrowLeft } from 'lucide-react';
 import { ArticleBody } from '@/components/blog/ArticleBody';
 import { Footer } from '@/components/layout/Footer';
-import { Navbar } from '@/components/layout/Navbar';
 import { Link } from '@/i18n/navigation';
 import { blogLocale, coverPath, displayDate, readingMinutes } from '@/lib/blog/model';
 import { publicPosts } from '@/lib/blog/publication';
@@ -46,14 +45,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogArticlePage({ params }: Props) {
   setRequestLocale((await params).locale);
-  const { post, hasTranslation } = await article(params);
+  const { post } = await article(params);
   const id = post.locale === 'id';
   return (
     <>
       <a href="#article-content" className="sr-only z-50 rounded-md bg-card px-4 py-3 text-foreground focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:outline focus:outline-2 focus:outline-ring">
         {id ? 'Langsung ke artikel' : 'Skip to article'}
       </a>
-      <Navbar blogIndexOnLocaleChange={!hasTranslation} />
       <main id="article-content" tabIndex={-1} className="mx-auto max-w-content scroll-mt-20 px-6 pb-24 pt-12 md:px-8 md:pt-16">
         <div className="mx-auto max-w-[72ch]">
           <Link href="/blog" className="inline-flex min-h-11 items-center gap-2 rounded-md text-body-sm text-muted-foreground transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

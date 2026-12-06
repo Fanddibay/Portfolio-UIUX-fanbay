@@ -71,9 +71,9 @@ export function Navbar({ blogIndexOnLocaleChange = false }: { blogIndexOnLocaleC
   return (
     <motion.header
       initial={{ y: 0 }}
-      animate={{ y: hidden ? '-110%' : '0%' }}
+      animate={{ y: hidden && !isBlog ? '-110%' : '0%' }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      style={{ top: 'var(--nav-top, 0px)' }}
+      style={{ top: isBlog ? 0 : 'var(--nav-top, 0px)' }}
       className={`sticky z-30 border-b transition-[top,background-color,border-color,backdrop-filter] duration-300 ease-out ${
         scrolled
           ? 'border-border bg-background/80 backdrop-blur-md'
@@ -84,7 +84,7 @@ export function Navbar({ blogIndexOnLocaleChange = false }: { blogIndexOnLocaleC
         {/* The wordmark is fully painted on load. Hover/focus selects it like text. */}
         <a
           href={navHref('top')}
-          aria-label={`${SITE.name}, ${tHero('available')}`}
+          aria-label={`${SITE.name}, ${isBlog ? t('home') : tHero('available')}`}
           className="group/brand relative flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >
           <span className="relative flex items-center">
@@ -107,8 +107,9 @@ export function Navbar({ blogIndexOnLocaleChange = false }: { blogIndexOnLocaleC
 
         {/* Center: desktop links */}
         <ul className={`items-center gap-4 lg:gap-8 ${isBlog ? 'blog-navigation-links' : 'hidden md:flex'}`}>
+          {isBlog && <li><Link href="/" className="inline-flex min-h-11 items-center rounded-md text-body-sm font-semibold hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('home')}</Link></li>}
           {LINKS.map((link) => (
-            <li key={link}>
+            <li key={link} className={isBlog ? 'blog-section-link' : undefined}>
               <a
                 href={navHref(link)}
                 className="inline-flex items-baseline gap-1 font-body text-body-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"

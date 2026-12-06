@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { BlogCard } from '@/components/blog/BlogCard';
 import { Footer } from '@/components/layout/Footer';
+import { MobileTabBar } from '@/components/layout/MobileTabBar';
 import { Navbar } from '@/components/layout/Navbar';
 import { blogLocale } from '@/lib/blog/model';
 import { publicPosts } from '@/lib/blog/publication';
@@ -48,6 +49,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
         )}
       </main>
       <Footer />
+      <MobileTabBar blog />
     </>
   );
 }

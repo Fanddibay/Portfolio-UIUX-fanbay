@@ -616,9 +616,18 @@ html.marquee-docked {
 .blog-navigation-cta {
   display: none;
 }
-@container (min-width: 62rem) {
+.blog-section-link { display: none; }
+@media (min-width: 768px) {
   .blog-navigation-links { display: flex; }
+}
+@container (min-width: 65rem) {
+  .blog-section-link { display: list-item; }
   .blog-navigation-cta { display: inline-flex; }
+}
+
+/* The page footer takes over as soon as it enters the viewport. */
+body:has(footer[data-footer-visible="true"]) .floating-back-to-top {
+  display: none;
 }
 
 /* Markdown shared by the public article and the Studio preview. */

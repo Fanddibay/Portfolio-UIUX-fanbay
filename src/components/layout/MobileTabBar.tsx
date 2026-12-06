@@ -22,17 +22,19 @@ const TABS: { id: string; key: 'home' | 'work' | 'about' | 'contact'; icon: Luci
   { id: 'contact', key: 'contact', icon: Mail },
 ];
 
-export function MobileTabBar() {
+export function MobileTabBar({ blog = false }: { blog?: boolean } = {}) {
   const t = useTranslations('nav');
   const locale = useLocale();
   const pathname = usePathname();
   const [active, setActive] = useState('top');
 
   const isHome = pathname === `/${locale}` || pathname === '/';
-  const navHref = (hash: string) => (isHome ? `#${hash}` : `/${locale}#${hash}`);
+  const homePath = locale === 'en' ? '/' : `/${locale}`;
+  const navHref = (hash: string) => isHome ? `#${hash}` : homePath + (hash === 'top' ? '' : `#${hash}`);
 
   // Scroll spy: highlight whichever section is closest to the top of the viewport
   useEffect(() => {
+    if (blog) return;
     const sections = TABS.map((tab) => document.getElementById(tab.id)).filter(
       (el): el is HTMLElement => el !== null,
     );
@@ -49,17 +51,17 @@ export function MobileTabBar() {
 
     sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [blog]);
 
   return (
     // Floating group: nav pill + theme toggle, centered, mobile-only
     <div className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit items-center gap-2 md:hidden">
       <nav
-        aria-label="Primary"
+        aria-label={locale === 'id' ? 'Navigasi utama' : 'Primary'}
         className="flex items-center gap-1 rounded-full border border-border bg-card/90 p-1.5 shadow-lg backdrop-blur-md"
       >
         {TABS.map(({ id, key, icon: Icon }) => {
-          const isActive = active === id;
+          const isActive = !blog && active === id;
           return (
             <a
               key={id}
@@ -74,14 +76,14 @@ export function MobileTabBar() {
             </a>
           );
         })}
-        <Link href="/blog" className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-2 text-muted-foreground transition-colors duration-150 hover:text-foreground min-[370px]:min-w-[52px]">
+        <Link href="/blog" aria-current={blog ? 'page' : undefined} className="aria-[current=page]:bg-accent-solid aria-[current=page]:text-accent-foreground flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-2 text-muted-foreground transition-colors duration-150 hover:text-foreground min-[370px]:min-w-[52px]">
           <BookOpen aria-hidden="true" className="h-5 w-5" />
           <span className="font-body text-[0.625rem] font-medium leading-none">Blog</span>
         </Link>
       </nav>
 
       {/* Inverted theme toggle, beside the bar */}
-      <ThemeToggle variant="solid" />
+      {!blog && <ThemeToggle variant="solid" />}
     </div>
   );
 }
