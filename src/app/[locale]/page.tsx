@@ -7,6 +7,8 @@ import { Hero } from '@/components/sections/Hero';
 import { StatsMarquee } from '@/components/sections/StatsMarquee';
 import { About } from '@/components/sections/About';
 import { Process } from '@/components/sections/Process';
+import { Blog } from '@/components/sections/Blog';
+import { blogLocale } from '@/lib/blog/model';
 import { Work } from '@/components/sections/Work';
 import { Experience } from '@/components/sections/Experience';
 import { Testimonials } from '@/components/sections/Testimonials';
@@ -41,6 +43,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <About />
         <Work />
         <Process />
+        <Blog locale={blogLocale(locale)} />
         <Testimonials />
         <Contact />
       </main>

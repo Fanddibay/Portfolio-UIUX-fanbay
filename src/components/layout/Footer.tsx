@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { Link } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react';
@@ -24,7 +23,7 @@ import { SITE, fiverr, socials, upwork } from '@/lib/data';
  * Collaborate button, focus rings — themes itself with no special cases.
  */
 
-const NAV = ['experience', 'about', 'work', 'process', 'contact'] as const; // = page order
+const NAV = ['experience', 'about', 'work', 'process', 'blog', 'contact'] as const; // = page order
 const EASE = [0.16, 1, 0.3, 1] as const;
 const ROLE = 'UI/UX Designer & Engineer';
 
@@ -60,7 +59,7 @@ export function Footer() {
 
   // Same rule as the Navbar: on sub-pages, hash links must go home first.
   const isHome = pathname === `/${locale}` || pathname === '/';
-  const navHref = (hash: string) => (isHome ? `#${hash}` : `/${locale}#${hash}`);
+  const navHref = (hash: string) => (isHome ? `#${hash}` : `${locale === 'en' ? '/' : `/${locale}`}#${hash}`);
 
   // Wordmark rises into its slot as the footer scrolls into view.
   const { scrollYProgress } = useScroll({ target: footerRef, offset: ['start end', 'end end'] });
@@ -141,7 +140,6 @@ export function Footer() {
                   </a>
                 </li>
               ))}
-              <li><Link href="/blog" className={LINK}>Blog</Link></li>
             </ul>
           </nav>
 

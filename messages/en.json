@@ -1,5 +1,14 @@
 {
+  "homeBlog": {
+    "title": "Notes from my workbench",
+    "lead": "What I learn taking interfaces from the first Figma sketch to the details that ship.",
+    "loading": "Loading articles…",
+    "empty": "No articles published yet.",
+    "unavailable": "Articles could not be loaded.",
+    "retry": "Try again"
+  },
   "nav": {
+    "blog": "Blog",
     "home": "Home",
     "work": "Work",
     "about": "About",

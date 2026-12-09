@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { Home, LayoutGrid, User, Mail, BookOpen, type LucideIcon } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
 import { ThemeToggle } from './ThemeToggle';
 
 /**
@@ -15,10 +14,11 @@ import { ThemeToggle } from './ThemeToggle';
  * Home only — sections live on the landing page (ui-ux-pro-max: bottom-nav
  * max 5 items, icon + label, 44px touch targets).
  */
-const TABS: { id: string; key: 'home' | 'work' | 'about' | 'contact'; icon: LucideIcon }[] = [
+const TABS: { id: string; key: 'home' | 'work' | 'about' | 'blog' | 'contact'; icon: LucideIcon }[] = [
   { id: 'top', key: 'home', icon: Home },
   { id: 'about', key: 'about', icon: User },
   { id: 'work', key: 'work', icon: LayoutGrid },
+  { id: 'blog', key: 'blog', icon: BookOpen },
   { id: 'contact', key: 'contact', icon: Mail },
 ];
 
@@ -66,7 +66,7 @@ export function MobileTabBar({ blog = false }: { blog?: boolean } = {}) {
             <a
               key={id}
               href={navHref(id)}
-              aria-current={isActive ? 'page' : undefined}
+              aria-current={isActive ? 'location' : undefined}
               className={`flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-2 min-[370px]:min-w-[52px] transition-colors duration-150 ease-out ${
                 isActive ? 'bg-accent-solid text-accent-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
@@ -76,10 +76,6 @@ export function MobileTabBar({ blog = false }: { blog?: boolean } = {}) {
             </a>
           );
         })}
-        <Link href="/blog" aria-current={blog ? 'page' : undefined} className="aria-[current=page]:bg-accent-solid aria-[current=page]:text-accent-foreground flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-2 text-muted-foreground transition-colors duration-150 hover:text-foreground min-[370px]:min-w-[52px]">
-          <BookOpen aria-hidden="true" className="h-5 w-5" />
-          <span className="font-body text-[0.625rem] font-medium leading-none">Blog</span>
-        </Link>
       </nav>
 
       {/* Inverted theme toggle, beside the bar */}

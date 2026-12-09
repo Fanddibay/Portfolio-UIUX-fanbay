@@ -1,5 +1,14 @@
 {
+  "homeBlog": {
+    "title": "Catatan dari meja kerja",
+    "lead": "Hal yang saya pelajari saat merancang antarmuka, dari sketsa awal di Figma sampai detail kecil yang dipakai pengguna.",
+    "loading": "Memuat artikel…",
+    "empty": "Belum ada artikel terbit.",
+    "unavailable": "Artikel belum bisa dimuat.",
+    "retry": "Coba lagi"
+  },
   "nav": {
+    "blog": "Blog",
     "home": "Beranda",
     "work": "Karya",
     "about": "Tentang",

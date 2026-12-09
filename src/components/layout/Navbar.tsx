@@ -12,7 +12,7 @@ import { Link } from '@/i18n/navigation';
 import { SITE, projects } from '@/lib/data';
 
 /** In-page anchor targets — keys match the `nav` namespace in /messages. */
-const LINKS = ['experience', 'about', 'work', 'process', 'contact'] as const; // = page order
+const LINKS = ['experience', 'about', 'work', 'process', 'blog', 'contact'] as const; // = page order
 
 /**
  * Sticky top navigation (DESIGN.md §9, §12).
@@ -40,7 +40,7 @@ export function Navbar({ blogIndexOnLocaleChange = false }: { blogIndexOnLocaleC
   // Prefix with the locale root so the browser navigates home first, then scrolls.
   const isHome = pathname === `/${locale}` || pathname === '/';
   const isBlog = /^\/(?:en\/|id\/)?blog(?:\/|$)/.test(pathname);
-  const navHref = (hash: string) => (isHome ? `#${hash}` : `/${locale}#${hash}`);
+  const navHref = (hash: string) => (isHome ? `#${hash}` : `${locale === 'en' ? '/' : `/${locale}`}#${hash}`);
 
   // Hide on scroll down, reveal on scroll up. rAF-throttled (one read per
   // frame), and direction only flips after a 6px move so trackpad jitter and
@@ -121,11 +121,6 @@ export function Navbar({ blogIndexOnLocaleChange = false }: { blogIndexOnLocaleC
               </a>
             </li>
           ))}
-          <li>
-            <Link href="/blog" aria-current={isBlog ? 'page' : undefined} className="font-body text-body-sm text-muted-foreground transition-colors duration-150 hover:text-foreground aria-[current=page]:text-accent">
-              Blog
-            </Link>
-          </li>
         </ul>
 
         {/* Right cluster. Theme toggle is desktop-only — on mobile it lives
@@ -134,7 +129,7 @@ export function Navbar({ blogIndexOnLocaleChange = false }: { blogIndexOnLocaleC
           <span className={isBlog ? 'inline-flex' : 'hidden md:inline-flex'}>
             <ThemeToggle />
           </span>
-          <LanguageSwitcher fallbackPath={blogIndexOnLocaleChange ? '/blog' : undefined} />
+          <LanguageSwitcher fallbackPath={blogIndexOnLocaleChange ? '/#blog' : undefined} />
           <span className={isBlog ? 'blog-navigation-cta' : 'inline-flex'}>
             <CollaborateButton href={`mailto:${SITE.email}`} label={t('letsTalk')} />
           </span>

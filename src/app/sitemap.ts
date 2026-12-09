@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { coverPath } from '@/lib/blog/model';
+import { articleCover } from '@/lib/blog/covers';
 import { publicPosts } from '@/lib/blog/publication';
 import { projects } from '@/lib/data';
 import { BASE_URL, CONTENT_UPDATED, languageAlternates, localePath } from '@/lib/seo';
@@ -53,21 +53,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     locales.add(post.locale);
     localesBySlug.set(post.slug, locales);
   }
-  const blog: MetadataRoute.Sitemap = [
-    ...(['en', 'id'] as const).map((locale) => ({
-      url: localePath(locale, '/blog'),
-      alternates: { languages: languageAlternates('/blog') },
-    })),
-    ...articles.map((post) => {
-      const path = `/blog/${post.slug}`;
-      return {
-        url: localePath(post.locale, path),
-        lastModified: new Date(post.updated_at),
-        alternates: localesBySlug.get(post.slug)?.size === 2 ? { languages: languageAlternates(path) } : undefined,
-        images: post.cover_key ? [`${BASE_URL}${coverPath(post.cover_key)}`] : undefined,
-      };
-    }),
-  ];
+  const blog: MetadataRoute.Sitemap = articles.map((post) => {
+    const path = `/blog/${post.slug}`;
+    const cover = articleCover(post);
+    return {
+      url: localePath(post.locale, path),
+      lastModified: new Date(post.updated_at),
+      alternates: localesBySlug.get(post.slug)?.size === 2 ? { languages: languageAlternates(path) } : undefined,
+      images: cover ? [BASE_URL + cover.src] : undefined,
+    };
+  });
 
   return [...home, ...work, ...blog];
 }

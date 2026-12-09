@@ -7,6 +7,13 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return [
+      { source: '/blog', destination: '/#blog', permanent: true },
+      { source: '/en/blog', destination: '/#blog', permanent: true },
+      { source: '/id/blog', destination: '/id#blog', permanent: true },
+    ];
+  },
   images: {
     // Cloudflare Pages has no Next.js image optimizer; without this,
     // <Image /> emits /_next/image URLs that 404 in production.

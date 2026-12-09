@@ -12,7 +12,7 @@ export default function StudioBlogPage() {
             <BrandWordmark className="h-6 w-auto" />
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/blog" className="inline-flex min-h-11 items-center rounded-md text-sm font-medium text-muted-foreground hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Link href="/#blog" className="inline-flex min-h-11 items-center rounded-md text-sm font-medium text-muted-foreground hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               Lihat blog
             </Link>
             <ThemeToggle />
