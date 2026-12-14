@@ -32,6 +32,28 @@ const ERRORS: Record<string, string> = {
   publication_failed: 'Daftar artikel publik belum berubah. Coba lagi.',
 };
 
+// Encode once on upload. Some share crawlers cannot display WebP, and the
+// Pages edge runtime has no image optimizer. Keep the original if unsupported.
+async function compatibleCover(file: File): Promise<Blob> {
+  if (file.type !== 'image/webp') return file;
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) return file;
+    context.fillStyle = 'white';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const jpeg = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+    return jpeg && jpeg.size <= 2 * 1024 * 1024 ? jpeg : file;
+  } finally {
+    bitmap.close();
+  }
+}
+
 async function studioRequest(form?: FormData) {
   const response = await fetch(ENDPOINT, form ? { method: 'POST', body: form } : { cache: 'no-store' });
   return { status: response.status, data: await response.json() as Result };
@@ -143,6 +165,11 @@ export function Studio() {
     setWorking(true);
     setNotice(null);
     try {
+      const cover = form.get('cover');
+      if (cover instanceof File) {
+        const image = await compatibleCover(cover).catch(() => cover);
+        if (image !== cover) form.set('cover', image, 'cover.jpg');
+      }
       const { data, status } = await studioRequest(form);
       if (data.error) {
         const details = ERRORS[data.error] ?? ERRORS.unavailable;
@@ -422,7 +449,7 @@ function Editor({ post, onSubmit, onChange, working }: {
             {shownCover && hasCover && <Image unoptimized src={shownCover} alt="" width={120} height={80} className="h-16 w-24 rounded-md object-cover" />}
             <div className="min-w-0 flex-1 basis-44">
               <p className="break-words text-sm font-semibold">{removed ? 'Cover akan dihapus saat disimpan.' : file?.name ?? (hasCover ? 'Cover tersimpan' : 'Pilih cover artikel')}</p>
-              <p className="mt-1 text-xs text-muted-foreground">JPG, PNG, atau WebP · Maksimal 2 MB</p>
+              <p className="mt-1 text-xs text-muted-foreground">JPG, PNG, atau WebP · Maksimal 2 MB. WebP dikonversi ke JPG untuk pratinjau tautan.</p>
             </div>
             <input ref={fileInput} type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={(event) => {
               chooseCover(event.target.files?.[0]); event.target.value = '';

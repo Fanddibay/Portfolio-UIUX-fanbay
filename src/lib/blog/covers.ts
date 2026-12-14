@@ -22,5 +22,9 @@ const covers = new Map<string, EditorialCover>([
 export function articleCover(post: Pick<BlogHeadline, 'slug' | 'locale' | 'cover_key' | 'cover_alt'>) {
   if (post.cover_key) return { src: coverPath(post.cover_key), alt: post.cover_alt };
   const cover = covers.get(post.slug);
-  return cover ? { src: cover.src, alt: cover.alt[post.locale] } : undefined;
+  if (cover) return { src: cover.src, alt: cover.alt[post.locale] };
+
+  // Keep the same illustration on the card, article and preview as posts reorder.
+  const src = post.slug.length % 2 ? '/blog-writing-desk.jpg' : '/blog-developer-desk.jpg';
+  return { src, alt: '' };
 }

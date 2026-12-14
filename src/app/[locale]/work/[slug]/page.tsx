@@ -124,7 +124,7 @@ export default async function CaseStudyPage({
           <p className="font-mono text-label uppercase tracking-widest text-accent">
             {project.category} · {project.year}
           </p>
-          <h1 className="mt-3 font-heading text-h1 leading-tight text-foreground">
+          <h1 className="mt-3 break-words font-heading text-h2 font-bold leading-tight text-foreground sm:text-h1">
             {project.title}
           </h1>
           <p className="mt-4 text-body-lg text-muted-foreground">{loc(project.summary, locale)}</p>

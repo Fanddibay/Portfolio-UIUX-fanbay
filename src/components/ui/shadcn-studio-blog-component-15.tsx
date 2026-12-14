@@ -6,12 +6,10 @@ import { localePath } from '@/lib/seo';
 import { articleCover } from '@/lib/blog/covers';
 import { displayDate, type BlogHeadline, type BlogLocale } from '@/lib/blog/model';
 
-const fallbackCovers = ['/blog-writing-desk.jpg', '/blog-developer-desk.jpg'];
-
 export function BlogGrid({ posts, locale }: { posts: BlogHeadline[]; locale: BlogLocale }) {
   return (
     <div className="grid gap-6 sm:grid-cols-2">
-      {posts.map((post, index) => {
+      {posts.map((post) => {
         const cover = articleCover(post);
         return (
           <article key={post.slug} className="flex min-w-0 flex-col rounded-2xl border border-border bg-card transition-colors hover:border-accent/50">
@@ -24,8 +22,8 @@ export function BlogGrid({ posts, locale }: { posts: BlogHeadline[]; locale: Blo
             >
               <div className="relative aspect-[2/1] overflow-hidden rounded-xl bg-muted">
                 <Image
-                  src={cover?.src ?? fallbackCovers[index % fallbackCovers.length]}
-                  alt={cover?.alt ?? ''}
+                  src={cover.src}
+                  alt={cover.alt}
                   fill
                   sizes="(min-width: 1152px) 500px, (min-width: 640px) 46vw, 90vw"
                   className="object-cover motion-safe:transition-transform motion-safe:duration-250 motion-safe:group-hover:scale-[1.03] motion-safe:group-focus-visible:scale-[1.03]"

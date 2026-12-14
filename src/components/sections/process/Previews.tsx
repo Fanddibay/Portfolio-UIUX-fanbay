@@ -1,7 +1,7 @@
 'use client';
 
-import { useId, useState, type ReactNode } from 'react';
-import { motion, useMotionValueEvent, useTransform, type MotionValue } from 'framer-motion';
+import { useId, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { motion, useTransform, type MotionValue } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { Check, Lightbulb, Rocket } from 'lucide-react';
 
@@ -30,9 +30,12 @@ function useRange(progress: MotionValue<number>, a: number, b: number) {
 
 /** Boolean that flips when progress crosses `at` (for text swaps / class states). */
 function useCrossed(progress: MotionValue<number>, at: number) {
-  const [crossed, setCrossed] = useState(() => progress.get() >= at);
-  useMotionValueEvent(progress, 'change', (v) => setCrossed(v >= at));
-  return crossed;
+  // Hydrate the initial markup before applying reduced motion's final state.
+  return useSyncExternalStore(
+    (notify) => progress.on('change', notify),
+    () => progress.get() >= at,
+    () => false,
+  );
 }
 
 /** App-window chrome shared by all previews. */

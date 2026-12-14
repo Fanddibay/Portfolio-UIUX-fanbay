@@ -130,6 +130,7 @@ export default async function LocaleLayout({
     // suppressHydrationWarning: next-themes sets the class on <html> client-side
     <html
       lang={locale}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${plusJakarta.variable} ${openSans.variable}`}
     >

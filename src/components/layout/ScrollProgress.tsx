@@ -1,6 +1,8 @@
 'use client';
 
 import { motion, useScroll, useSpring } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { usePathname } from '@/i18n/navigation';
 
 /**
  * ScrollProgress — a thin blue bar pinned to the very top of the viewport that
@@ -13,6 +15,34 @@ import { motion, useScroll, useSpring } from 'framer-motion';
  * overlaps the blue marquee once that docks.
  */
 export function ScrollProgress() {
+  const pathname = usePathname();
+  const previousPath = useRef(pathname);
+
+  // Native #work / #blog links create history entries with null state.
+  // Preserve the router's home entry so Back also restores the page content.
+  useEffect(() => {
+    if (pathname !== '/') return;
+    const { pathname: home } = window.location;
+    const homeState = window.history.state;
+    function keepHomeState() {
+      if (window.location.pathname === home && window.history.state === null) {
+        window.history.replaceState(homeState, '');
+      }
+    }
+    window.addEventListener('hashchange', keepHomeState);
+    return () => window.removeEventListener('hashchange', keepHomeState);
+  }, [pathname]);
+
+  // A long homepage offset can land on the footer of a shorter detail page.
+  // Reset before paint only when leaving home, preserving hashes and reloads.
+  useLayoutEffect(() => {
+    const fromHome = previousPath.current === '/';
+    previousPath.current = pathname;
+    if (fromHome && pathname.startsWith('/work/') && !window.location.hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [pathname]);
+
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 140,

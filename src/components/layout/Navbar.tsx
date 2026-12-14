@@ -80,7 +80,7 @@ export function Navbar({ blogIndexOnLocaleChange = false }: { blogIndexOnLocaleC
           : 'border-border/40 bg-background/60 backdrop-blur-sm'
       }`}
     >
-      <nav className={`mx-auto flex h-16 max-w-content items-center justify-between px-4 md:px-8 ${isBlog ? 'blog-navigation' : ''}`}>
+      <nav className={`mx-auto flex min-h-16 max-w-content flex-wrap items-center justify-between gap-y-2 px-4 py-2 max-[350px]:px-2 md:px-8 ${isBlog ? 'blog-navigation' : ''}`}>
         {/* The wordmark is fully painted on load. Hover/focus selects it like text. */}
         <a
           href={navHref('top')}
@@ -88,7 +88,7 @@ export function Navbar({ blogIndexOnLocaleChange = false }: { blogIndexOnLocaleC
           className="group/brand relative flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >
           <span className="relative flex items-center">
-            <BrandWordmark className="h-[22px] w-auto md:h-6" />
+            <BrandWordmark className="h-[17px] w-auto min-[368px]:h-[22px] md:h-6" />
             <span className="absolute -right-3.5 -top-1 hidden h-2.5 w-2.5 md:flex">
               <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background" />
@@ -106,7 +106,7 @@ export function Navbar({ blogIndexOnLocaleChange = false }: { blogIndexOnLocaleC
         </a>
 
         {/* Center: desktop links */}
-        <ul className={`items-center gap-4 lg:gap-8 ${isBlog ? 'blog-navigation-links' : 'hidden md:flex'}`}>
+        <ul className={`items-center gap-4 md:max-[932px]:order-last md:max-[932px]:w-full md:max-[932px]:justify-center lg:gap-8 ${isBlog ? 'blog-navigation-links' : 'hidden md:flex'}`}>
           {isBlog && <li><Link href="/" className="inline-flex min-h-11 items-center rounded-md text-body-sm font-semibold hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('home')}</Link></li>}
           {LINKS.map((link) => (
             <li key={link} className={isBlog ? 'blog-section-link' : undefined}>
@@ -130,7 +130,7 @@ export function Navbar({ blogIndexOnLocaleChange = false }: { blogIndexOnLocaleC
             <ThemeToggle />
           </span>
           <LanguageSwitcher fallbackPath={blogIndexOnLocaleChange ? '/#blog' : undefined} />
-          <span className={isBlog ? 'blog-navigation-cta' : 'inline-flex'}>
+          <span className={isBlog ? 'blog-navigation-cta' : 'inline-flex max-[350px]:[&_a]:px-2'}>
             <CollaborateButton href={`mailto:${SITE.email}`} label={t('letsTalk')} />
           </span>
         </div>
