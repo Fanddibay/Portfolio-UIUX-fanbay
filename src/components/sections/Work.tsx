@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, Images, Lock, Rocket, Trophy } from 'lucide-react';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { LiveBadge } from '@/components/ui/ProjectGallery';
-import { Link } from '@/i18n/navigation';
+import { Link, stopPageScroll } from '@/i18n/navigation';
 import { projects, loc, type Project } from '@/lib/data';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -349,6 +349,7 @@ function WorkExplorer({ items }: { items: Project[] }) {
                 <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
                   <Link
                     href={`/work/${p.slug}`}
+                    onNavigate={stopPageScroll}
                     className="group/cta inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-accent-solid px-4 text-body-sm font-semibold text-accent-foreground shadow-[0_10px_24px_-12px_rgb(37_99_235/0.7)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
                   >
                     {p.protected && <Lock className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -478,6 +479,7 @@ function ProjectCard({ project: p }: { project: Project }) {
       {/* The whole card opens the project details */}
       <Link
         href={`/work/${p.slug}`}
+        onNavigate={stopPageScroll}
         aria-label={`${t('viewCase')}, ${name}`}
         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none"
       />

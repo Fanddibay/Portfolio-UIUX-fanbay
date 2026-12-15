@@ -33,14 +33,20 @@ export function ScrollProgress() {
     return () => window.removeEventListener('hashchange', keepHomeState);
   }, [pathname]);
 
-  // A long homepage offset can land on the footer of a shorter detail page.
-  // Reset before paint only when leaving home, preserving hashes and reloads.
+  // A smooth scroll in progress on the homepage can commit one more offset
+  // after the router resets the viewport. Recheck on the next frame only.
   useLayoutEffect(() => {
     const fromHome = previousPath.current === '/';
     previousPath.current = pathname;
-    if (fromHome && pathname.startsWith('/work/') && !window.location.hash) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
+    if (!fromHome || !/^\/(work|blog)\//.test(pathname) || window.location.hash) return;
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const frame = requestAnimationFrame(() => {
+      if (window.scrollY && !window.location.hash) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
   const { scrollYProgress } = useScroll();

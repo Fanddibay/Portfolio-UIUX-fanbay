@@ -21,7 +21,7 @@ import {
   UserRound,
   Workflow,
 } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import { Link, stopPageScroll } from '@/i18n/navigation';
 import { Behance } from '@/components/ui/SocialLinks';
 import { BrandMark, BrandWordmark } from '@/components/ui/BrandLogo';
 import { FiverrGlyph, UpworkGlyph } from '@/components/ui/BrandIcons';
@@ -213,6 +213,7 @@ function WorkCard() {
           <li key={p.slug} className={i === 2 ? 'hidden md:block' : undefined}>
             <Link
               href={`/work/${p.slug}`}
+              onNavigate={stopPageScroll}
               prefetch={false}
               className="group/t block overflow-hidden rounded-lg border border-border bg-muted/40 transition-[border-color,box-shadow] duration-300 hover:border-accent/30 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >

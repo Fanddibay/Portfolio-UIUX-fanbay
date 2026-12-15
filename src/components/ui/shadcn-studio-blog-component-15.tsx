@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { ArrowUpRight, CalendarDays } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import { Link, stopPageScroll } from '@/i18n/navigation';
 import { ArticleShare } from '@/components/blog/ArticleShare';
 import { localePath } from '@/lib/seo';
 import { articleCover } from '@/lib/blog/covers';
@@ -15,6 +15,7 @@ export function BlogGrid({ posts, locale }: { posts: BlogHeadline[]; locale: Blo
           <article key={post.slug} className="flex min-w-0 flex-col rounded-2xl border border-border bg-card transition-colors hover:border-accent/50">
             <Link
               href={`/blog/${post.slug}`}
+              onNavigate={stopPageScroll}
               locale={post.locale === locale ? undefined : post.locale}
               hrefLang={post.locale}
               aria-label={post.title}
