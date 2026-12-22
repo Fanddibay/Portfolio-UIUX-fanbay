@@ -64,12 +64,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /**
  * Process — scroll-driven ("scrollytelling").
  *
- * lg+: the stepper + panel pin to the screen and the page scroll runs the
+ * Wide screens with at least 46rem of height: the stepper + panel pin to the screen and the page scroll runs the
  *   process — the rail fills continuously with scroll, the step switches every
  *   quarter of the way, and each step's preview replays. A mini bar under the
  *   active tab shows progress within that step. Clicking a tab (or ←/→) scrolls
  *   the page to that step, so scroll and selection never disagree.
- * <lg: a vertical scroll story — the left rail fills as you scroll, each step's
+ * Narrow or short screens: a vertical scroll story — the left rail fills as you scroll, each step's
  *   marker lights up as it reaches the middle of the screen, and its preview
  *   plays when it first comes into view (a pinned panel this tall wouldn't fit
  *   a phone screen).
@@ -152,10 +152,10 @@ function PinnedStory({ steps }: { steps: Step[] }) {
   return (
     <div
       ref={wrapRef}
-      className="relative hidden lg:block"
+      className="relative hidden lg:[@media(min-height:46rem)]:block"
       style={{ height: `calc(100vh - ${PIN_TOP}px + ${total * STEP_VH}vh)` }}
     >
-      <div className="sticky flex flex-col pt-[1.5vh]" style={{ top: PIN_TOP, height: `calc(100vh - ${PIN_TOP}px)` }}>
+      <div className="sticky pt-[1.5vh]" style={{ top: PIN_TOP, minHeight: `calc(100vh - ${PIN_TOP}px)` }}>
         {/* Stepper */}
         <div role="tablist" aria-label={t('tablistLabel')} onKeyDown={onKeyDown} className="relative grid grid-cols-4">
           <div
@@ -208,7 +208,7 @@ function PinnedStory({ steps }: { steps: Step[] }) {
         </div>
 
         {/* Panel */}
-        <div className="relative mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+        <div className="relative mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-sm [@media(max-height:54rem)]:mt-4">
           <AnimatePresence mode="wait" initial={false} custom={dir}>
             <motion.div
               key={active}
@@ -231,7 +231,7 @@ function PinnedStory({ steps }: { steps: Step[] }) {
         <motion.p
           aria-hidden="true"
           style={{ opacity: hintOpacity }}
-          className="mt-4 flex items-center justify-center gap-2 text-[12.5px] text-muted-foreground"
+          className="mt-4 flex items-center justify-center gap-2 text-[12.5px] text-muted-foreground [@media(max-height:54rem)]:hidden"
         >
           <Mouse className="h-4 w-4 motion-safe:animate-bounce" />
           {t('scrollHint')}
@@ -273,7 +273,7 @@ function StepScene({
 
   return (
     <>
-      <div className="p-10">
+      <div className="p-10 [@media(max-height:54rem)]:px-6 [@media(max-height:54rem)]:py-5">
         <StepDetails step={step} index={index} total={total} progress={progress} />
       </div>
       <PreviewPane>
@@ -293,7 +293,7 @@ function MobileStory({ steps }: { steps: Step[] }) {
   const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
 
   return (
-    <ol ref={listRef} className="relative lg:hidden">
+    <ol ref={listRef} className="relative lg:[@media(min-height:46rem)]:hidden">
       {/* Rail that fills as you scroll */}
       <div aria-hidden="true" className="absolute bottom-6 left-5 top-5 w-0.5 -translate-x-1/2 rounded-full bg-border">
         <motion.div style={{ scaleY: fill }} className="h-full origin-top rounded-full bg-accent" />
@@ -398,6 +398,7 @@ function StepDetails({
   compact?: boolean;
 }) {
   const t = useTranslations('process');
+  const gap = compact ? 'mt-5' : 'mt-5 [@media(max-height:54rem)]:mt-3';
   return (
     <div>
       <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
@@ -406,16 +407,16 @@ function StepDetails({
       <h3 className="mt-2 font-heading text-h3 text-foreground">{step.title}</h3>
       <p className={`mt-3 text-muted-foreground ${compact ? 'text-body-sm' : 'text-body'}`}>{step.body}</p>
 
-      <p className="mt-5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+      <p className={`${gap} font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground`}>
         {t('deliverables')}
       </p>
-      <ul className="mt-2.5 space-y-2">
+      <ul className={compact ? 'mt-2.5 space-y-2' : 'mt-2.5 space-y-2 [@media(max-height:54rem)]:space-y-1'}>
         {step.deliverables.map((d, k) => (
           <Deliverable key={d} k={k} text={d} progress={progress} />
         ))}
       </ul>
 
-      <div className="mt-5 flex flex-wrap items-center gap-2">
+      <div className={`${gap} flex flex-wrap items-center gap-2`}>
         <span className="mr-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           {t('tools')}
         </span>
@@ -433,7 +434,7 @@ function StepDetails({
         ))}
       </div>
 
-      <div className="mt-5 flex gap-3 rounded-xl border border-accent/20 bg-accent/[0.05] p-3.5">
+      <div className={`${gap} flex gap-3 rounded-xl border border-accent/20 bg-accent/[0.05] p-3.5`}>
         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
         <div>
           <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-accent">{t('aiHere')}</p>

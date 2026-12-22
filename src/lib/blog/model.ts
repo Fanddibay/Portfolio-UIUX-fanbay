@@ -19,6 +19,7 @@ export type BlogPost = {
 
 export type PublishedPost = BlogPost & { published_at: string };
 export type BlogHeadline = Pick<PublishedPost, 'slug' | 'locale' | 'title' | 'description' | 'category' | 'cover_key' | 'cover_alt' | 'published_at'>;
+export type BlogPage = { posts: BlogHeadline[]; total: number; page: number; pages: number };
 export type StudioPost = BlogPost & {
   publication: { slug: string; locale: BlogLocale; updated_at: string } | null;
 };

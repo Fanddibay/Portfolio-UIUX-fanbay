@@ -45,7 +45,7 @@ export function ArticleShare({ title, url, locale, compact = false }: { title: s
 
   const actions = (
     <>
-      <div className={compact ? 'grid grid-cols-2 gap-2' : 'mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap'}>
+      <div className={compact ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 [&>*]:px-2' : 'mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap'}>
         {platforms.map(({ name, icon: Icon, href }) => (
           <a key={name} href={href} target="_blank" rel="noopener noreferrer" className={control}>
             <Icon aria-hidden="true" className="size-4 shrink-0" />{name}
@@ -67,7 +67,7 @@ export function ArticleShare({ title, url, locale, compact = false }: { title: s
   );
 
   if (compact) return (
-    <details className="group/share mx-4 border-t border-border sm:mx-6">
+    <details className="group/share mx-4 border-t border-border">
       <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md px-1 text-sm font-semibold text-muted-foreground hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <Share2 aria-hidden="true" className="size-4" />
         {t.share}<span className="sr-only"> {title}</span>

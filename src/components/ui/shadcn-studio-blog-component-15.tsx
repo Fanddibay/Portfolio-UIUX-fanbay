@@ -8,7 +8,7 @@ import { displayDate, type BlogHeadline, type BlogLocale } from '@/lib/blog/mode
 
 export function BlogGrid({ posts, locale }: { posts: BlogHeadline[]; locale: BlogLocale }) {
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {posts.map((post) => {
         const cover = articleCover(post);
         return (
@@ -26,11 +26,11 @@ export function BlogGrid({ posts, locale }: { posts: BlogHeadline[]; locale: Blo
                   src={cover.src}
                   alt={cover.alt}
                   fill
-                  sizes="(min-width: 1152px) 500px, (min-width: 640px) 46vw, 90vw"
+                  sizes="(min-width: 1152px) 313px, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 90vw"
                   className="object-cover motion-safe:transition-transform motion-safe:duration-250 motion-safe:group-hover:scale-[1.03] motion-safe:group-focus-visible:scale-[1.03]"
                 />
               </div>
-              <div className="flex flex-1 flex-col gap-3 px-1 pb-1 pt-5 sm:px-2">
+              <div className="flex flex-1 flex-col gap-3 px-1 pb-1 pt-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
                   <span className="inline-flex items-center gap-2">
                     <CalendarDays className="size-4" aria-hidden="true" />
@@ -38,7 +38,7 @@ export function BlogGrid({ posts, locale }: { posts: BlogHeadline[]; locale: Blo
                   </span>
                   <span lang={post.locale} className="max-w-full break-words rounded-full bg-muted px-3 py-1 text-foreground">{post.category}</span>
                 </div>
-                <h3 lang={post.locale} className="break-words font-heading text-xl font-bold leading-snug tracking-tight sm:text-2xl">{post.title}</h3>
+                <h3 lang={post.locale} className="break-words font-heading text-xl font-bold leading-snug tracking-tight">{post.title}</h3>
                 <p lang={post.locale} className="line-clamp-2 break-words text-body-sm text-muted-foreground">{post.description}</p>
                 <div className="mt-auto flex items-center justify-between gap-3 pt-3">
                   <span className="text-sm font-semibold">Fandi Bayu{locale !== post.locale && <span className="font-normal text-muted-foreground"> · {post.locale === 'id' ? 'Bahasa Indonesia' : 'English'}</span>}</span>
